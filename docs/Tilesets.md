@@ -20,13 +20,32 @@ tileset_chunks(my_game GIF assets/tiles.gif FORMAT lz MAX 2048)
 | Option | Meaning |
 |---|---|
 | `GIF` | Source GIF, converted with the Video Board SDK's `gif2zeal.py` |
+| `FILES` | Several GIFs, all converted with the same options |
 | `FORMAT` | `lz` (default), `rle`, `none`, `4bit`, `2bit` or `1bit`: the tile data, and the loader you pass at run time |
 | `MAX` | Largest chunk in bytes, so the size of your load buffer (default 2048) |
-| `TILESET`, `PALETTE` | Output paths (default `BUILD_DIR/<gif name>.tch` and `.ztp`) |
+| `TILESET`, `PALETTE` | Output paths (default `BUILD_DIR/<gif name>.tch` and `.ztp`). `TILESET` takes one GIF; `PALETTE` can be [shared](#sharing-a-palette) |
 | `BUILD_DIR` | Directory for generated files (default `${CMAKE_BINARY_DIR}/assets`) |
+| `TILEMAP` | Also write `BUILD_DIR/<gif name>.ztm`, the tile numbers that rebuild the picture; useful with `UNIQUE` (gif2zeal's `-m`) |
 | `UNIQUE`, `COLORS`, `STRIP` | Passed to gif2zeal (`-u`, `-c`, `-s`) |
 
-The outputs are ordinary files: put them in an archive, copy them next to the program, or embed them.
+The outputs are ordinary files: put them in an archive, copy them next to the program, or embed them. Nothing else
+is written to the output directory, so it can be packed whole.
+
+### Sharing a palette
+
+When several GIFs are drawn with the same colors, name one `PALETTE` for all of them and only that `.ztp` is made:
+
+```cmake
+tileset_chunks(my_game PALETTE assets/game.ztp FILES
+    assets/hero.gif
+    assets/enemies.gif
+)
+# -> assets/hero.tch, assets/enemies.tch and one assets/game.ztp, in ${CMAKE_BINARY_DIR}
+```
+
+The first GIF writes the palette. The build checks the others against it, and fails when a color their tiles use isn't
+the same color at the same number. Tilesets that need other options can share it from their own call, with the same
+`PALETTE`. Without `PALETTE`, every GIF gets its own.
 
 Or by hand, from any `.zts` that gif2zeal wrote:
 
